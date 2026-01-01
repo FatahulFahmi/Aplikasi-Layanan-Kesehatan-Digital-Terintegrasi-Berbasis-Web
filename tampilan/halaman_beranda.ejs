@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Klinik Tadika Mesra</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <link rel="stylesheet" href="/css/gaya_beranda.css" />
+  </head>
+
+  <body class="bg-light">
+    <div
+      id="data-sistem"
+      data-login="<%= (typeof locals.user !== 'undefined' && locals.user) ? 'sudah' : 'belum' %>"
+      style="display: none"
+    ></div>
+
+    <div
+      id="loadingOverlay"
+      style="
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.9);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+      "
+    >
+      <div
+        class="spinner-border text-primary"
+        style="width: 3rem; height: 3rem"
+        role="status"
+      ></div>
+      <h5 class="mt-3 text-secondary fw-bold">Sedang Memproses...</h5>
+      <small class="text-muted"
+        >Mohon tunggu, kami sedang mengirim tiket ke email Anda.</small
+      >
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top shadow-lg">
+      <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center" href="#">
+          
+          </span>
+          TADIKA <span style="color: var(--primary)" class="ms-1">MESRA</span>
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto text-uppercase small fw-bold spacing-1 align-items-center">
+            <li class="nav-item">
+              <a class="nav-link active" href="#">Beranda</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/nutrisi">Nutrisi</a>
+            </li>
+
+            <% if(typeof locals.user !== 'undefined' && locals.user) { %>
+                
+                <li class="nav-item ms-3">
+                    <a class="btn btn-gradient btn-sm px-4 rounded-pill text-white shadow" href="/dashboard">
+                        <i class="fas fa-columns me-2"></i>Dashboard
+                    </a>
+                </li>
+
+                <li class="nav-item ms-3 text-white me-2 text-capitalize" style="font-size: 12px">
+                   Halo, <%= user.nama.split(' ')[0] %>
+                </li>
+
+                <li class="nav-item">
+                  <a class="btn btn-danger btn-sm px-3 rounded-pill shadow" href="/logout" title="Keluar">
+                    <i class="fas fa-power-off"></i>
+                  </a>
+                </li>
+
+            <% } else { %>
+                
+                <li class="nav-item ms-3">
+                  <a class="btn btn-outline-light btn-sm px-4 rounded-pill" href="/login">Login</a>
+                </li>
+                <li class="nav-item ms-2">
+                  <a class="btn btn-gradient btn-sm px-4 rounded-pill text-white shadow" href="/register">Daftar</a>
+                </li>
+
+            <% } %>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <section class="hero-section text-center position-relative">
+      <div class="container">
+        <div
+          class="badge bg-white text-dark mb-4 px-4 py-2 rounded-pill shadow-sm text-uppercase fw-bold"
+          style="letter-spacing: 1px"
+        >
+          <i class="fas fa-map-marker-alt me-2 text-danger"></i> Melayani Kota
+          Padang & Sekitarnya
+        </div>
+        <h1 class="display-3 fw-bold mb-3">
+          Kesehatan Masa Depan<br />
+          <span style="color: #a7f3d0">Dimulai Dari Sini</span>
+        </h1>
+        <p
+          class="lead mb-5 mx-auto text-light opacity-75"
+          style="max-width: 700px; font-weight: 300"
+        >
+          Teknologi AI tercanggih untuk diagnosa awal, monitoring kualitas udara
+          Padang, dan reservasi dokter tanpa antri.
+        </p>
+
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+          <button
+            onclick="bukaChat()"
+            class="btn btn-gradient btn-lg rounded-pill px-5 py-3"
+          >
+            <i class="fas fa-comment-medical me-2"></i> Chat Dokter Robot
+          </button>
+
+          <button
+            onclick="bukaFormManual()"
+            class="btn btn-light btn-lg rounded-pill px-5 py-3 fw-bold text-success shadow"
+          >
+            <i class="fas fa-calendar-alt me-2"></i> Reservasi Online
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div
+      class="container"
+      style="margin-top: -80px; position: relative; z-index: 10"
+    >
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div
+            class="card card-custom h-100 p-4 d-flex flex-row align-items-center"
+          >
+            <div
+              class="flex-shrink-0 bg-<%= dash.udara.warna %> text-white rounded-4 p-3 text-center shadow"
+              style="width: 100px"
+            >
+              <h2 class="mb-0 fw-bold"><%= dash.udara.aqi %></h2>
+              <small class="text-uppercase" style="font-size: 10px"
+                >AQI Padang</small
+              >
+            </div>
+            <div class="flex-grow-1 ms-4">
+              <h6
+                class="text-secondary text-uppercase fw-bold"
+                style="font-size: 12px; letter-spacing: 1px"
+              >
+                Lingkungan Kita
+              </h6>
+              <h3 class="mb-1 text-<%= dash.udara.warna %> fw-bold">
+                <%= dash.udara.status %>
+              </h3>
+              <p class="mb-0 text-muted small">
+                <i class="fas fa-info-circle me-1"></i> <%= dash.udara.pesan %>
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div
+            class="card card-custom h-100 p-4 d-flex flex-row align-items-center"
+          >
+            <div
+              class="flex-shrink-0 bg-primary text-white rounded-4 p-3 text-center shadow"
+              style="width: 100px"
+            >
+              <i class="fas fa-heartbeat fa-2x mt-1"></i>
+            </div>
+            <div class="flex-grow-1 ms-4">
+              <h6
+                class="text-secondary text-uppercase fw-bold"
+                style="font-size: 12px; letter-spacing: 1px"
+              >
+                Indonesia Pulih
+              </h6>
+              <h3 class="mb-1 text-dark fw-bold"><%= dash.covid.sembuh %></h3>
+              <p class="mb-0 text-muted small">
+                <i class="fas fa-check-circle text-success me-1"></i> Total Jiwa
+                Sembuh
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="py-5 mt-5">
+      <div class="container py-5">
+        <div class="text-center mb-5">
+          <h6
+            class="text-uppercase fw-bold"
+            style="color: var(--primary); letter-spacing: 2px"
+          >
+            Spesialisasi
+          </h6>
+          <h2 class="fw-bold display-6">Layanan Medis Terpadu</h2>
+        </div>
+        <div class="row text-center g-4">
+          <div class="col-md-4">
+            <div class="card card-custom p-5 h-100 service-card">
+              <div class="icon-box"><i class="fas fa-stethoscope"></i></div>
+              <h4>Poli Umum</h4>
+              <p class="text-muted mt-3">
+                Pemeriksaan kesehatan komprehensif untuk seluruh anggota
+                keluarga.
+              </p>
+              <a
+                href="#"
+                onclick="bukaFormManual()"
+                class="btn btn-outline-secondary btn-sm rounded-pill mt-3 px-4"
+                >Booking Jadwal</a
+              >
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card card-custom p-5 h-100 service-card">
+              <div class="icon-box"><i class="fas fa-tooth"></i></div>
+              <h4>Poli Gigi</h4>
+              <p class="text-muted mt-3">
+                Perawatan estetika gigi, pembersihan karang, dan bedah mulut.
+              </p>
+              <a
+                href="#"
+                onclick="bukaFormManual()"
+                class="btn btn-outline-secondary btn-sm rounded-pill mt-3 px-4"
+                >Booking Jadwal</a
+              >
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card card-custom p-5 h-100 service-card">
+              <div class="icon-box"><i class="fas fa-lungs"></i></div>
+              <h4>Penyakit Dalam</h4>
+              <p class="text-muted mt-3">
+                Penanganan ahli untuk gangguan organ dalam dan penyakit kronis.
+              </p>
+              <a
+                href="#"
+                onclick="bukaFormManual()"
+                class="btn btn-outline-secondary btn-sm rounded-pill mt-3 px-4"
+                >Booking Jadwal</a
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white py-5">
+      <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+          <div>
+            <h6
+              class="text-uppercase fw-bold"
+              style="color: var(--primary); letter-spacing: 2px"
+            >
+              Wawasan
+            </h6>
+            <h2 class="fw-bold">Berita Kesehatan Terkini</h2>
+          </div>
+          <a href="#" class="btn btn-outline-dark rounded-pill px-4"
+            >Lihat Semua <i class="fas fa-arrow-right ms-1"></i
+          ></a>
+        </div>
+        <div class="row g-4">
+          <% berita.forEach(function(item) { %>
+          <div class="col-lg-4 col-md-6">
+            <div class="card card-custom h-100 border-0">
+              <div class="position-relative overflow-hidden">
+                <img
+                  src="<%= item.gambar %>"
+                  class="news-img w-100"
+                  alt="Berita"
+                />
+                <div class="position-absolute top-0 start-0 m-3">
+                  <span class="badge bg-white text-dark shadow-sm px-3 py-2"
+                    ><%= item.sumber %></span
+                  >
+                </div>
+              </div>
+              <div class="card-body p-4">
+                <h5
+                  class="card-title fw-bold fs-6 mb-3"
+                  style="line-height: 1.6"
+                >
+                  <a
+                    href="<%= item.link %>"
+                    target="_blank"
+                    class="text-decoration-none text-dark stretched-link"
+                    ><%= item.judul %></a
+                  >
+                </h5>
+                <small class="text-muted"
+                  ></small
+                >
+              </div>
+            </div>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+
+   <section class="py-5" style="background-color: #f8f9fa;">
+      <div class="container py-5">
+        <div class="card border-0 shadow-lg rounded-5 overflow-hidden">
+          <div class="row g-0">
+            
+            <div class="col-lg-5 p-5 text-white position-relative d-flex flex-column justify-content-center" 
+                 style="background: linear-gradient(135deg, var(--dark-bg) 0%, var(--primary) 150%);">
+              
+              <div class="position-absolute top-0 start-0 w-100 h-100" 
+                   style="background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px); background-size: 20px 20px; opacity: 0.5;">
+              </div>
+
+              <div class="position-relative z-2">
+                <h6 class="text-uppercase fw-bold mb-2" style="letter-spacing: 3px; opacity: 0.8;">Kontak</h6>
+                <h2 class="fw-bold mb-5 display-6">Hubungi Kami</h2>
+
+                <div class="d-flex align-items-start mb-4 group-hover">
+                  <div class="bg-white text-dark rounded-4 d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 50px; height: 50px; transition: 0.3s;">
+                    <i class="fas fa-map-marker-alt fa-lg" style="color: var(--primary);"></i>
+                  </div>
+                  <div class="ms-3">
+                    <h6 class="fw-bold mb-1">Lokasi Klinik</h6>
+                    <p class="mb-0 small opacity-75" style="line-height: 1.6;">
+                      Jl. Khatib Sulaiman No. 50, Padang<br>Sumatera Barat, Indonesia
+                    </p>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-start mb-4 group-hover">
+                  <div class="bg-white text-dark rounded-4 d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 50px; height: 50px; transition: 0.3s;">
+                    <i class="fas fa-phone-alt fa-lg" style="color: var(--primary);"></i>
+                  </div>
+                  <div class="ms-3">
+                    <h6 class="fw-bold mb-1">Layanan 24 Jam</h6>
+                    <p class="mb-0 small opacity-75">(0751) 443-8890</p>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-start mb-4 group-hover">
+                  <div class="bg-white text-dark rounded-4 d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 50px; height: 50px; transition: 0.3s;">
+                    <i class="fas fa-envelope fa-lg" style="color: var(--primary);"></i>
+                  </div>
+                  <div class="ms-3">
+                    <h6 class="fw-bold mb-1">Email Resmi</h6>
+                    <p class="mb-0 small opacity-75">help@klinikTadikaMesra.com</p>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-start group-hover">
+                  <div class="bg-white text-dark rounded-4 d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 50px; height: 50px; transition: 0.3s;">
+                    <i class="fas fa-clock fa-lg" style="color: var(--primary);"></i>
+                  </div>
+                  <div class="ms-3">
+                    <h6 class="fw-bold mb-1">Jam Praktik</h6>
+                    <p class="mb-0 small opacity-75">Senin - Minggu: 08:00 - 21:00 WIB</p>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="col-lg-7">
+              <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.310049202164!2d100.35269731475354!3d-0.9145678993306913!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2fd4b8c7c7c63b7b%3A0x6a0c5b369650300!2sJl.%20Khatib%20Sulaiman%2C%20Kota%20Padang%2C%20Sumatera%20Barat!5e0!3m2!1sid!2sid!4v1625555555555!5m2!1sid!2sid" 
+                width="100%" 
+                height="100%" 
+                style="border:0; min-height: 500px;" 
+                allowfullscreen="" 
+                loading="lazy" 
+                referrerpolicy="no-referrer-when-downgrade">
+              </iframe>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center py-4 bg-dark text-secondary mt-5">
+      <div class="container">
+        <small>© 2025 Klinik Tadika Mesra Padang. All Rights Reserved.</small>
+      </div>
+    </footer>
+
+    <div
+      class="tombol-chat"
+      onclick="bukaChat()"
+      style="background: var(--primary)"
+    >
+      <i class="fas fa-comment-dots"></i>
+    </div>
+
+    <div
+      class="kotak-chat shadow-lg"
+      id="jendelaChat"
+      style="border-radius: 15px; overflow: hidden"
+    >
+      <div
+        class="header-chat text-white d-flex justify-content-between px-3 py-3"
+        style="background: linear-gradient(to right, var(--primary), #2bcbba)"
+      >
+        <span class="fw-bold"
+          ><i class="fas fa-robot me-2"></i>Asisten Robot</span
+        >
+        <span onclick="tutupChat()" style="cursor: pointer"
+          ><i class="fas fa-times"></i
+        ></span>
+      </div>
+      <div class="area-pesan bg-light" id="areaPesan">
+        <div class="text-center mt-4 mb-3">
+          <div
+            class="bg-white p-3 rounded-circle d-inline-block shadow-sm mb-2"
+          >
+            <i class="fas fa-robot fa-2x" style="color: var(--primary)"></i>
+          </div>
+          <p class="small text-muted">
+            Halo! Saya Robot Padang. <br />Ceritakan keluhan Anda.
+          </p>
+        </div>
+      </div>
+      <div class="area-input bg-white p-2 d-flex align-items-center border-top">
+        <input
+          type="text"
+          id="inputPesan"
+          class="input-teks form-control border-0 bg-light rounded-pill px-3"
+          placeholder="Ketik pesan..."
+          onkeypress="cekEnter(event)"
+        />
+        <button
+          onclick="kirimPesan()"
+          class="tombol-kirim btn btn-link text-success"
+        >
+          <i class="fas fa-paper-plane fa-lg" style="color: var(--primary)"></i>
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="layarHitamForm"
+      style="
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+        backdrop-filter: blur(5px);
+      "
+    >
+      <div
+        class="bg-white p-4 rounded-4 shadow-lg"
+        style="width: 90%; max-width: 400px; animation: slideDown 0.3s ease"
+      >
+        <div
+          class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3"
+        >
+          <h5 class="mb-0 fw-bold" style="color: var(--primary)">
+            <i class="fas fa-calendar-alt me-2"></i>Form Reservasi
+          </h5>
+          <button onclick="tutupForm()" class="btn-close"></button>
+        </div>
+        <form action="/api/simpan-reservasi" method="POST">
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted"
+              >Nama Pasien</label
+            >
+            <input
+              type="text"
+              name="nama_pasien"
+              class="form-control"
+              required
+              placeholder="Masukkan nama..."
+              style="border-radius: 10px"
+              value="<%= (typeof locals.user !== 'undefined' && locals.user) ? user.nama : '' %>"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted"
+              >Poli Tujuan</label
+            >
+            <select
+              id="inputPoli"
+              name="poli_tujuan"
+              class="form-select bg-light fw-bold"
+              style="color: var(--primary); border-radius: 10px"
+              onchange="updateDokter()"
+            >
+              <option value="Poli Umum">Poli Umum</option>
+              <option value="Poli Gigi">Poli Gigi</option>
+              <option value="Poli Penyakit Dalam">Poli Penyakit Dalam</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted">Dokter</label>
+            <select
+              id="inputDokter"
+              name="dokter_tujuan"
+              class="form-select bg-light text-secondary"
+              style="border-radius: 10px"
+            ></select>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label small fw-bold text-muted"
+              >Tanggal Kunjungan</label
+            >
+            <input
+              type="date"
+              name="tanggal_reservasi"
+              class="form-control"
+              required
+              style="border-radius: 10px"
+            />
+          </div>
+          <button
+            type="submit"
+            class="btn btn-gradient w-100 py-2 rounded-pill shadow-sm"
+          >
+            Konfirmasi Booking
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/logika_beranda.js"></script>
+  </body>
+</html>

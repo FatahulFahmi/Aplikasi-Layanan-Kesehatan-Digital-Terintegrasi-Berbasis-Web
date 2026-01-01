@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cek Nutrisi</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="/css/gaya.css" />
+    <link rel="stylesheet" href="/css/gaya_nutrisi.css" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top shadow-lg">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="/"
+          ><i class="me-2 text-success"></i>TADIKA MESRA</a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul
+            class="navbar-nav ms-auto small fw-bold text-uppercase align-items-center"
+          >
+            <li class="nav-item"><a class="nav-link" href="/">Beranda</a></li>
+            <li class="nav-item">
+              <a class="nav-link active" href="/nutrisi">Cek Nutrisi</a>
+            </li>
+            <% if(user) { %>
+            <li class="nav-item ms-3 text-white">Hi, <%= user.nama %></li>
+            <% } else { %>
+            <li class="nav-item ms-3">
+              <a class="btn btn-outline-light btn-sm rounded-pill" href="/login"
+                >Login</a
+              >
+            </li>
+            <% } %>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <section class="hero-nutrisi">
+      <div class="container">
+        <h1 class="fw-bold mb-2">Kalkulator Nutrisi AI</h1>
+        <p class="opacity-75">
+          Cek kandungan kalori, protein, dan lemak makananmu.
+        </p>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="search-box">
+        <input
+          type="text"
+          id="inputMakanan"
+          class="search-input"
+          placeholder="Masukkan nama makanan (Inggris)... Contoh: 2 Eggs, Fried Rice"
+        />
+        <button onclick="cariNutrisi()" class="search-btn">
+          <i class="fas fa-search me-2"></i>Cek
+        </button>
+      </div>
+      <p class="text-center small text-muted fst-italic">
+        *Gunakan Bahasa Inggris untuk hasil akurat (API Limit).
+      </p>
+    </div>
+
+    <div class="container pb-5">
+      <div id="loading" class="text-center my-5" style="display: none">
+        <div class="spinner-border text-info" role="status"></div>
+        <p class="mt-2 text-muted">Sedang menganalisa...</p>
+      </div>
+
+      <div id="hasilArea" class="row g-4"></div>
+
+      <div
+        id="totalBox"
+        class="alert alert-success mt-4 text-center shadow-sm"
+        style="display: none"
+      >
+        <h4 class="fw-bold mb-0">
+          Total Kalori: <span id="angkaTotal">0</span> kkal
+        </h4>
+      </div>
+    </div>
+
+    <script src="/js/logika_nutrisi.js"></script>
+  </body>
+</html>

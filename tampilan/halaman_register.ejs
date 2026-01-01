@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daftar Akun - Klinik Robot</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #0fb9b1 0%, #2d3436 100%);
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .card-auth {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 400px;
+        overflow: hidden;
+      }
+      .header-auth {
+        background: #0fb9b1;
+        color: white;
+        padding: 20px;
+        text-align: center;
+      }
+      .btn-custom {
+        background: #0fb9b1;
+        border: none;
+        color: white;
+        padding: 10px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: 0.3s;
+      }
+      .btn-custom:hover {
+        background: #058f89;
+        transform: translateY(-2px);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card card-auth p-0">
+      <div class="header-auth">
+        <h3 class="fw-bold mb-0">
+          <i class="fas fa-user-plus me-2"></i> Daftar Pasien
+        </h3>
+        <p class="small mb-0 opacity-75">
+          Bergabunglah untuk layanan kesehatan terbaik
+        </p>
+      </div>
+      <div class="card-body p-4">
+        <form action="/auth/register" method="POST">
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted"
+              >Nama Lengkap</label
+            >
+            <div class="input-group">
+              <span class="input-group-text bg-light border-0"
+                ><i class="fas fa-user text-muted"></i
+              ></span>
+              <input
+                type="text"
+                name="nama"
+                class="form-control bg-light border-0"
+                placeholder="Contoh: Budi Santoso"
+                required
+              />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted">Email</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-0"
+                ><i class="fas fa-envelope text-muted"></i
+              ></span>
+              <input
+                type="email"
+                name="email"
+                class="form-control bg-light border-0"
+                placeholder="email@contoh.com"
+                required
+              />
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label small fw-bold text-muted">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-0"
+                ><i class="fas fa-lock text-muted"></i
+              ></span>
+              <input
+                type="password"
+                name="password"
+                class="form-control bg-light border-0"
+                placeholder="******"
+                required
+              />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-custom w-100 mb-3">
+            Buat Akun
+          </button>
+        </form>
+        <div class="text-center">
+          <small class="text-muted"
+            >Sudah punya akun?
+            <a href="/login" class="text-success fw-bold text-decoration-none"
+              >Login disini</a
+            ></small
+          >
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

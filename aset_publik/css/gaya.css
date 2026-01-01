@@ -1,0 +1,141 @@
+/* aset_publik/css/gaya.css */
+
+/* Pengaturan Dasar */
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f4f7f6; /* Abu-abu sangat muda */
+  color: #333;
+}
+
+/* Navigasi Atas */
+.navigasi {
+  background-color: #2c3e50; /* Biru Gelap */
+  color: white;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+  color: #2ecc71; /* Hijau Medis */
+}
+
+/* Bagian Hero (Sapaan Utama) */
+.hero-utama {
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  color: white;
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.hero-utama h1 {
+  margin: 0;
+  font-size: 2.5em;
+}
+
+.hero-utama p {
+  font-size: 1.2em;
+  margin-top: 10px;
+}
+
+/* Wadah Konten (Berita & Info) */
+.kontainer {
+  max-width: 1000px;
+  margin: 30px auto;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.judul-seksi {
+  border-bottom: 2px solid #2ecc71;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+/* Tombol Chat Melayang (Floating Button) */
+.tombol-chat {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background-color: #2ecc71;
+  color: white;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 60px;
+  font-size: 30px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: transform 0.3s;
+  z-index: 1000;
+}
+
+.tombol-chat:hover {
+  transform: scale(1.1); /* Efek membesar saat disentuh */
+}
+
+/* Kotak Chat (Awalnya Sembunyi) */
+.kotak-chat {
+  display: none; /* Disembunyikan dulu */
+  position: fixed;
+  bottom: 100px;
+  right: 30px;
+  width: 350px;
+  height: 450px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  flex-direction: column;
+}
+
+/* Bagian Header Chat */
+.header-chat {
+  background-color: #2c3e50;
+  color: white;
+  padding: 10px;
+  border-radius: 10px 10px 0 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Area Pesan */
+.area-pesan {
+  flex: 1;
+  padding: 10px;
+  overflow-y: auto;
+  background-color: #f9f9f9;
+}
+
+/* Area Input Ketik */
+.area-input {
+  padding: 10px;
+  border-top: 1px solid #eee;
+  display: flex;
+}
+
+.input-teks {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tombol-kirim {
+  margin-left: 5px;
+  padding: 8px 15px;
+  background-color: #2ecc71;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}

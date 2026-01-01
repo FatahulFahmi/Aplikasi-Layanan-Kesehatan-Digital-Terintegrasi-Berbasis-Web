@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="/css/gaya_dashboard.css" />
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="sidebar-brand">
+        <% if(user.role === 'admin') { %>
+        <i class="fas fa-user-shield me-2"></i> Admin Panel <% } else { %>
+        <i class="fas fa-heartbeat me-2"></i> Area Pasien <% } %>
+      </div>
+      <div class="px-3 pt-2">
+        <a href="/" class="sidebar-link"
+          ><i class="fas fa-home"></i> Beranda Utama</a
+        >
+
+        <div
+          class="mt-4 mb-2 ps-3 text-uppercase text-muted"
+          style="font-size: 11px; font-weight: 700; letter-spacing: 1px"
+        >
+          Menu Utama
+        </div>
+
+        <a
+          onclick="switchView('dashboard')"
+          id="link-dashboard"
+          class="sidebar-link active"
+          style="cursor: pointer"
+        >
+          <i class="fas fa-columns"></i> Ringkasan
+        </a>
+
+        <% if(user.role === 'admin') { %>
+        <a
+          onclick="switchView('dokter')"
+          id="link-dokter"
+          class="sidebar-link"
+          style="cursor: pointer"
+        >
+          <i class="fas fa-user-md"></i> Manajemen Dokter
+        </a>
+        <a
+          onclick="switchView('chat')"
+          id="link-chat"
+          class="sidebar-link"
+          style="cursor: pointer"
+        >
+          <i class="fas fa-comment-dots"></i> Pesan Masuk
+          <span
+            class="badge bg-danger rounded-pill ms-auto"
+            id="badgeGlobal"
+            style="display: none; font-size: 10px"
+            >New</span
+          >
+        </a>
+        <% } else { %>
+        <a href="/nutrisi" class="sidebar-link">
+          <i class="fas fa-apple-alt"></i> Cek Nutrisi
+        </a>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h3 class="fw-bold mb-1" id="pageTitle">
+            <% if(user.role === 'admin') { %> Overview Sistem <% } else { %>
+            Riwayat Kesehatan <% } %>
+          </h3>
+          <p class="text-muted mb-0">Halo, <%= user.nama %>! 👋</p>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <div
+            class="bg-white px-3 py-2 rounded-pill shadow-sm fw-bold <%= user.role === 'admin' ? 'text-primary' : 'text-success' %>"
+            style="font-size: 14px"
+          >
+            <i
+              class="fas <%= user.role === 'admin' ? 'fa-shield-alt' : 'fa-user' %> me-2"
+            ></i>
+            <%= user.role === 'admin' ? 'ADMINISTRATOR' : 'PASIEN' %>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-dashboard" class="view-section active">
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="card-dash p-4 d-flex align-items-center">
+              <div
+                class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary me-3"
+              >
+                <i
+                  class="fas <%= user.role === 'admin' ? 'fa-users' : 'fa-calendar-check' %> fa-2x"
+                ></i>
+              </div>
+              <div>
+                <h2 class="fw-bold mb-0"><%= reservasi.length %></h2>
+                <p class="text-muted mb-0">
+                  <%= user.role === 'admin' ? 'Total Pasien' : 'Total Kunjungan'
+                  %>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card-dash p-4 d-flex align-items-center">
+              <div
+                class="bg-success bg-opacity-10 p-3 rounded-circle text-success me-3"
+              >
+                <i class="fas fa-check-circle fa-2x"></i>
+              </div>
+              <div>
+                <% var totalSelesai = 0; for(var i=0; i<reservasi.length; i++){
+                if(reservasi[i].status === 'Selesai') totalSelesai++; } %>
+                <h2 class="fw-bold mb-0"><%= totalSelesai %></h2>
+                <p class="text-muted mb-0">Selesai</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card-dash p-4 d-flex align-items-center">
+              <div
+                class="bg-warning bg-opacity-10 p-3 rounded-circle text-warning me-3"
+              >
+                <i class="fas fa-clock fa-2x"></i>
+              </div>
+              <div>
+                <% var totalPending = 0; for(var i=0; i<reservasi.length; i++){
+                if(reservasi[i].status !== 'Selesai') totalPending++; } %>
+                <h2 class="fw-bold mb-0"><%= totalPending %></h2>
+                <p class="text-muted mb-0">Menunggu</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="card-dash p-4">
+              <div
+                class="d-flex justify-content-between align-items-center mb-4"
+              >
+                <h5 class="fw-bold mb-0">
+                  <%= user.role === 'admin' ? 'Daftar Antrian Terbaru' :
+                  'Riwayat Reservasi Anda' %>
+                </h5>
+                <% if(user.role !== 'admin') { %>
+                <a href="/" class="btn btn-sm btn-primary rounded-pill px-3"
+                  ><i class="fas fa-plus me-1"></i> Buat Baru</a
+                >
+                <% } %>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-borderless align-middle">
+                  <thead class="border-bottom">
+                    <tr class="text-muted small text-uppercase">
+                      <th>Pasien</th>
+                      <th>Poli</th>
+                      <th>Dokter</th>
+                      <th>Tanggal</th>
+                      <th>Status</th>
+
+                      <% if(user.role === 'admin') { %>
+                      <th>Aksi</th>
+                      <% } %>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% if(reservasi.length > 0) { %> <%
+                    reservasi.forEach(function(item) { %>
+                    <tr>
+                      <td class="fw-bold py-3"><%= item.nama_pasien %></td>
+                      <td>
+                        <span class="badge bg-light text-dark border"
+                          ><%= item.poli_tujuan %></span
+                        >
+                      </td>
+                      <td><%= item.dokter_tujuan || '-' %></td>
+                      <td>
+                        <%= new
+                        Date(item.tanggal_reservasi).toLocaleDateString('id-ID')
+                        %>
+                      </td>
+                      <td>
+                        <% if(item.status === 'Selesai') { %>
+                        <span
+                          class="badge bg-success bg-opacity-10 text-success px-3 rounded-pill"
+                        >
+                          <i class="fas fa-check-circle me-1"></i>Selesai
+                        </span>
+                        <% } else { %>
+                        <span
+                          class="badge bg-warning bg-opacity-10 text-warning px-3 rounded-pill"
+                        >
+                          <i class="fas fa-clock me-1"></i>Menunggu
+                        </span>
+                        <% } %>
+                      </td>
+
+                      <% if(user.role === 'admin'){ %>
+                      <td>
+                        <div class="d-flex gap-1">
+                          <% if(item.status !== 'Selesai') { %>
+                          <button
+                            onclick="updateStatus('<%= item._id %>', 'Selesai')"
+                            class="btn btn-sm btn-light text-success shadow-sm"
+                            title="Tandai Selesai"
+                          >
+                            <i class="fas fa-check"></i>
+                          </button>
+                          <% } %>
+                          <button
+                            onclick="hapusReservasi('<%= item._id %>')"
+                            class="btn btn-sm btn-light text-danger shadow-sm"
+                            title="Hapus Data"
+                          >
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </div>
+                      </td>
+                      <% } %>
+                    </tr>
+                    <% }); %> <% } else { %>
+                    <tr>
+                      <td
+                        colspan="<%= user.role === 'admin' ? 6 : 5 %>"
+                        class="text-center text-muted py-5"
+                      >
+                        <i
+                          class="fas fa-clipboard-list fa-3x mb-3 opacity-25"
+                        ></i>
+                        <p>Belum ada data reservasi.</p>
+                      </td>
+                    </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <% if(user.role === 'admin') { %>
+      <div id="view-dokter" class="view-section">
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="card-dash p-4 h-100">
+              <h5 class="fw-bold mb-4">
+                <i class="fas fa-plus-circle text-primary me-2"></i>Tambah
+                Dokter
+              </h5>
+              <form action="/dokter/tambah" method="POST">
+                <div class="mb-3">
+                  <label class="form-label small text-muted fw-bold"
+                    >Nama Dokter</label
+                  >
+                  <input
+                    type="text"
+                    name="nama_dokter"
+                    class="form-control"
+                    placeholder="Contoh: dr. Budi Santoso"
+                    required
+                  />
+                </div>
+                <div class="mb-4">
+                  <label class="form-label small text-muted fw-bold"
+                    >Poli / Spesialis</label
+                  >
+                  <select name="nama_poli" class="form-select">
+                    <option value="Poli Umum">Poli Umum</option>
+                    <option value="Poli Gigi">Poli Gigi</option>
+                    <option value="Poli Penyakit Dalam">
+                      Poli Penyakit Dalam
+                    </option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                  Simpan Data
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-md-8">
+            <div class="card-dash p-4 h-100">
+              <h5 class="fw-bold mb-4">Daftar Dokter Tersedia</h5>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Nama Dokter</th>
+                      <th>Poli</th>
+                      <th class="text-end">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% if(typeof dokter !== 'undefined' && dokter.length > 0) {
+                    %> <% dokter.forEach(function(d) { %>
+                    <tr>
+                      <td class="fw-bold"><%= d.nama %></td>
+                      <td>
+                        <span
+                          class="badge bg-info bg-opacity-10 text-info border border-info"
+                          ><%= d.poli %></span
+                        >
+                      </td>
+                      <td class="text-end">
+                        <a
+                          href="/dokter/hapus/<%= d._id %>"
+                          class="btn btn-sm btn-light text-danger"
+                          onclick="return confirm('Hapus dokter ini?')"
+                        >
+                          <i class="fas fa-trash-alt"></i>
+                        </a>
+                      </td>
+                    </tr>
+                    <% }); %> <% } else { %>
+                    <tr>
+                      <td colspan="3" class="text-center text-muted py-4">
+                        Belum ada data dokter.
+                      </td>
+                    </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-chat" class="view-section">
+        <div class="chat-layout">
+          <div class="chat-sidebar">
+            <div class="chat-search">
+              <input
+                type="text"
+                class="form-control bg-light border-0"
+                placeholder="Cari percakapan..."
+              />
+            </div>
+            <div class="user-list" id="listKontak">
+              <div class="text-center text-muted mt-5 pt-5 opacity-50">
+                <p class="small">Belum ada pesan masuk.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-main">
+            <div class="chat-header" id="chatHeader" style="visibility: hidden">
+              <div class="d-flex align-items-center">
+                <div class="avatar-circle" id="avatarInitial">U</div>
+                <div>
+                  <h6 class="fw-bold mb-0" id="namaUserChat">Nama User</h6>
+                </div>
+              </div>
+              <button
+                class="btn btn-light btn-sm text-danger"
+                onclick="hapusSeluruhChat()"
+                title="Hapus Semua Chat"
+              >
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
+            <div class="chat-messages" id="isiChat">
+              <div
+                class="h-100 d-flex flex-column align-items-center justify-content-center text-muted opacity-25"
+              >
+                <i class="fas fa-comment-alt fa-3x mb-3"></i>
+                <p>Pilih percakapan untuk memulai</p>
+              </div>
+            </div>
+            <div
+              class="chat-input-area"
+              id="chatInputArea"
+              style="visibility: hidden"
+            >
+              <input
+                type="text"
+                id="inputPesan"
+                class="input-box"
+                placeholder="Ketik balasan Anda disini..."
+              />
+              <button class="btn-send" onclick="kirimPesan()">
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <% } %>
+    </div>
+
+    <% if(user.role === 'admin') { %>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/logika_dashboard.js"></script>
+    <% } else { %>
+    <script>
+      function switchView(viewName) {
+        console.log("Switch view: " + viewName);
+      }
+    </script>
+    <% } %>
+  </body>
+</html>
